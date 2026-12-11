@@ -8,9 +8,10 @@
 import { readdirSync, readFileSync, writeFileSync, statSync, mkdirSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const dist = new URL("../dist", import.meta.url).pathname;
-const outDir = new URL("../../firmware/main", import.meta.url).pathname;
+const dist = fileURLToPath(new URL("../dist", import.meta.url));
+const outDir = fileURLToPath(new URL("../../firmware/main", import.meta.url));
 const check = process.argv.includes("--check");
 
 function walk(dir) {
@@ -123,7 +124,7 @@ if (check) {
   let fail = 0;
   for (const [name, want] of filesToWrite) {
     let have = "";
-    try { have = readFileSync(join(outDir, name), "utf8"); } catch { have = "<missing>"; }
+    try { have = readFileSync(join(outDir, name), "utf8").replace(/\r\n/g, "\n"); } catch { have = "<missing>"; }
     if (have !== want) {
       console.error(`EMBED CHECK FAIL: firmware/main/${name} is stale vs fresh dist`);
       fail = 1;
